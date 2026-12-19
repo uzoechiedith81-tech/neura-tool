@@ -92,12 +92,12 @@ function requireAuthPage(req, res, next) {
   next();
 }
 
-// Static assets (CSS only)
+// Static assets
 app.get("/style.css", (req, res) => {
   res.sendFile(path.join(__dirname, "style.css"));
 });
 
-// Separate clean page routes
+// Page routes
 app.get("/", (req, res) => {
   return res.redirect(getSession(req) ? "/tools" : "/login");
 });
@@ -109,6 +109,10 @@ app.get("/login", (req, res) => {
 
 app.get("/tools", requireAuthPage, (req, res) => {
   res.sendFile(path.join(__dirname, "tools.html"));
+});
+
+app.get("/skins", requireAuthPage, (req, res) => {
+  res.sendFile(path.join(__dirname, "skins.html"));
 });
 
 app.get("/drops", requireAuthPage, (req, res) => {
