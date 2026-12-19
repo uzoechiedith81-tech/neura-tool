@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NEURA TOOL — Login</title>
+  <link rel="stylesheet" href="/style.css" />
+</head>
+<body>
+  <main class="shell" style="padding-top:56px;">
+    <section class="card stack">
+      <div class="brand" style="font-size:1.6rem;">NEURA TOOL</div>
+      <div class="muted">Free Fire Squad Vault • Sign in to start your session</div>
+      <input id="codename" placeholder="Codename (e.g. NAOTO)" />
+      <input id="password" type="password" placeholder="Access Password" />
+      <input id="creatorPin" type="password" placeholder="Creator PIN (blank if follower)" />
+      <button class="btn-neon" onclick="login()">Enter Vault</button>
+      <div id="err" class="err"></div>
+    </section>
+  </main>
+
+  <script>
+    async function login() {
+      const res = await fetch("/api/login", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          codename: document.getElementById("codename").value,
+          password: document.getElementById("password").value,
+          creatorPin: document.getElementById("creatorPin").value,
+        }),
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        document.getElementById("err").textContent = data.error || "Login failed.";
+        return;
+      }
+      location.href = "/tools";
+    }
+  </script>
+</body>
+</html>
