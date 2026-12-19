@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NEURA TOOL — Creator Studio</title>
+  <link rel="stylesheet" href="/style.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div>
+      <div class="brand">NEURA TOOL</div>
+      <div id="meta" class="muted" style="font-size:0.75rem;">CREATOR MODE</div>
+    </div>
+    <button class="btn-sm" onclick="logout()">Exit</button>
+  </header>
+
+  <main class="shell">
+    <section class="card stack">
+      <span class="badge">CREATOR ONLY</span>
+      <h3 style="margin:0;">Creator Drop Studio</h3>
+      <div class="muted">Publish a new file drop directly to drops.json.</div>
+      <input id="title" placeholder="File title (e.g. OB Config Pack)" />
+      <input id="tag" placeholder="Tag (CONFIG / HUD / APK)" />
+      <input id="size" placeholder="Size (e.g. 4.8 MB)" />
+      <input id="url" placeholder="Direct download URL (https://...)" />
+      <input id="note" placeholder="Short note (optional)" />
+      <button class="btn-neon" onclick="publish()">Drop File Now</button>
+      <div id="msg" class="err"></div>
+    </section>
+  </main>
+
+  <nav class="bottom-nav">
+    <a class="nav-link" href="/tools">Tools</a>
+    <a class="nav-link" href="/drops">Daily Drops</a>
+    <a class="nav-link active" href="/creator">Creator</a>
+  </nav>
+
+  <script>
+    fetch("/api/session").then((r) => r.json()).then((s) => {
+      if (!s.authenticated) return (location.href = "/login");
+      if (!s.isCreator) return (location.href = "/tools");
+      document.getElementById("meta").textContent = `${s.user} • CREATOR`;
+    });
+    async function publish() {
+      const res = await fetch("/api/drops", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          title: document.getElementById("title").value,
+          tag: document.getElementById("tag").value,
+          size: document.getElementById("size").value,
+          url: document.getElementById("url").value,
+          note: document.getElementById("note").value,
+        }),
+      });
+      const data = await res.json();
+      const msg = document.getElementById("msg");
+      msg.style.color = res.ok ? "#16c784" : "#ff6b9d";
+      msg.textContent = res.ok ? `Published: ${data.drop.title}` : data.error;
+      if (res.ok) ["title", "tag", "size", "url", "note"].forEach((id) => (document.getElementById(id).value = ""));
+    }
+    async function logout() {
+      await fetch("/api/logout", { method: "POST" });
+      location.href = "/login";
+    }
+  </script>
+</body>
+</html>
