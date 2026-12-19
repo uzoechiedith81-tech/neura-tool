@@ -1,0 +1,20 @@
+{
+  "channel": "https://whatsapp.com/channel/0029Vb9N0Mf1CYoK2pgwVY1D",
+  "updated": "2026-12-19",
+  "drops": [
+    {
+      "id": "drop-sens-v5",
+      "title": "OB Sensitivity Pack v5 (Tecno Spark 40 / Android)",
+      "tag": "CONFIG",
+      "size": "1.4 MB",
+      "url": "https://example.com/neura-sens-v5.zip"
+    },
+    {
+      "id": "drop-hud-4f",
+      "title": "4-Finger Claw HUD + Fire Button Spec",
+      "tag": "HUD",
+      "size": "620 KB",
+      "url": "https://example.com/neura-hud-4f.pdf"
+    }
+  ]
+}

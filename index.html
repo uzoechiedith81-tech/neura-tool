@@ -1,0 +1,378 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NEURA TOOL // Free Fire Command Deck</title>
+  <style>
+    :root {
+      --bg: #05070d;
+      --surface: rgba(12, 17, 31, 0.88);
+      --surface-2: #11182c;
+      --border: rgba(0, 240, 255, 0.2);
+      --text: #f3f7ff;
+      --muted: #8a9bc0;
+      --cyan: #00f0ff;
+      --violet: #9d4edd;
+      --pink: #ff2a85;
+      --wa: #16c784;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: Inter, system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      color: var(--text);
+      background:
+        radial-gradient(circle at 15% 10%, rgba(157, 78, 221, 0.28), transparent 42%),
+        radial-gradient(circle at 88% 18%, rgba(0, 240, 255, 0.2), transparent 45%),
+        linear-gradient(180deg, #070a14 0%, var(--bg) 100%);
+      overflow-x: hidden;
+    }
+    .grid-bg {
+      position: fixed; inset: 0; pointer-events: none; z-index: 0;
+      background-image:
+        linear-gradient(rgba(0, 240, 255, 0.04) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(0, 240, 255, 0.04) 1px, transparent 1px);
+      background-size: 36px 36px;
+    }
+    .shell { position: relative; z-index: 1; max-width: 1020px; margin: 0 auto; padding: 22px 16px 64px; }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 22px;
+      backdrop-filter: blur(16px);
+      box-shadow: 0 24px 70px rgba(0, 0, 0, 0.55), inset 0 0 0 1px rgba(255,255,255,0.03);
+    }
+    .brand {
+      font-size: 1.7rem; font-weight: 900; letter-spacing: 0.14em;
+      background: linear-gradient(90deg, var(--cyan), #7ef9ff, var(--pink));
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    }
+    .row { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: space-between; }
+    .muted { color: var(--muted); font-size: 0.92rem; }
+    .hidden { display: none !important; }
+    input, select, button {
+      border-radius: 12px; border: 1px solid rgba(255,255,255,0.12);
+      background: var(--surface-2); color: var(--text); padding: 12px 14px; font-size: 0.95rem;
+    }
+    input:focus, select:focus { outline: none; border-color: var(--cyan); box-shadow: 0 0 0 3px rgba(0,240,255,0.14); }
+    button { cursor: pointer; font-weight: 700; transition: transform .14s ease, border-color .14s ease; }
+    button:active { transform: scale(0.98); }
+    button:disabled { opacity: 0.45; cursor: not-allowed; }
+    .btn-neon {
+      background: linear-gradient(135deg, var(--cyan), var(--violet));
+      color: #05070d; border: none;
+    }
+    .btn-wa { background: linear-gradient(135deg, #0ea66b, var(--wa)); color: #03120b; border: none; }
+    .tabs { display: flex; flex-wrap: wrap; gap: 10px; margin: 18px 0; }
+    .tab { padding: 10px 16px; border-radius: 999px; background: var(--surface-2); border: 1px solid rgba(255,255,255,0.1); }
+    .tab.active { border-color: var(--cyan); color: var(--cyan); box-shadow: 0 0 24px rgba(0,240,255,0.18); }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(270px, 1fr)); gap: 14px; margin-top: 14px; }
+    .tile {
+      background: rgba(17, 24, 44, 0.92); border: 1px solid rgba(255,255,255,0.08);
+      border-radius: 16px; padding: 18px; display: flex; flex-direction: column; gap: 10px;
+    }
+    .badge {
+      align-self: flex-start; font-size: 0.72rem; font-weight: 800; letter-spacing: 0.08em;
+      padding: 4px 10px; border-radius: 999px; color: var(--cyan); background: rgba(0,240,255,0.12);
+    }
+    .gate {
+      margin-top: 16px; border-radius: 16px; padding: 18px;
+      border: 1px solid rgba(22, 199, 132, 0.45); background: rgba(22, 199, 132, 0.08);
+    }
+    .mono { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; color: #8cfbff; }
+    .err { color: #ff6b9d; font-size: 0.9rem; min-height: 20px; }
+  </style>
+</head>
+<body>
+  <div class="grid-bg"></div>
+  <main class="shell">
+    <!-- LOGIN -->
+    <section id="loginCard" class="card" style="max-width:440px;margin:56px auto;">
+      <div class="brand">NEURA TOOL</div>
+      <p class="muted">Free Fire Squad Vault • Daily Drops • Creator Protected</p>
+      <div style="display:grid;gap:12px;margin-top:16px;">
+        <input id="codename" placeholder="Codename (e.g. NAOTO)" />
+        <input id="password" type="password" placeholder="Access Password" />
+        <input id="creatorPin" type="password" placeholder="Creator PIN (leave blank if fan)" />
+        <button class="btn-neon" onclick="login()">Initialize Session</button>
+      </div>
+      <div id="loginErr" class="err" style="margin-top:10px;"></div>
+    </section>
+
+    <!-- APP -->
+    <section id="appCard" class="hidden">
+      <header class="card row">
+        <div>
+          <div class="brand">NEURA TOOL</div>
+          <div id="sessionMeta" class="muted"></div>
+        </div>
+        <div class="row">
+          <a id="waBtn" class="btn-wa" style="text-decoration:none;padding:11px 16px;border-radius:12px;font-weight:800;" target="_blank" rel="noopener">WhatsApp Channel</a>
+          <button onclick="logout()">Disconnect</button>
+        </div>
+      </header>
+
+      <nav class="tabs">
+        <button class="tab active" data-tab="tools" onclick="switchTab('tools')">Tool Selector</button>
+        <button class="tab" data-tab="drops" onclick="switchTab('drops')">Daily Drops</button>
+        <button id="creatorTab" class="tab hidden" data-tab="creator" onclick="switchTab('creator')">Creator Drop Studio</button>
+      </nav>
+
+      <!-- TOOLS -->
+      <section id="tab-tools" class="card">
+        <h2 style="margin:0 0 4px;">Select Free Fire Tool</h2>
+        <p class="muted" style="margin:0 0 12px;">Built for fast lobby prep and squad identity.</p>
+        <div class="grid">
+          <div class="tile">
+            <span class="badge">AIM LAB</span>
+            <h3 style="margin:0;">Sensitivity & DPI Tuner</h3>
+            <select id="ram">
+              <option value="4">4 GB RAM — Budget</option>
+              <option value="6" selected>6 GB RAM — Balanced</option>
+              <option value="8">8+ GB RAM — Flagship</option>
+            </select>
+            <button class="btn-neon" onclick="tuneSens()">Compute Profile</button>
+            <div id="sensResult" class="mono" style="font-size:0.86rem;"></div>
+          </div>
+
+          <div class="tile">
+            <span class="badge">IDENTITY</span>
+            <h3 style="margin:0;">Clan Tag & Bio Styler</h3>
+            <input id="nick" placeholder="Nickname or Clan Tag" />
+            <button class="btn-neon" onclick="styleNick()">Copy Styled Tag</button>
+            <div id="nickResult" class="mono" style="font-size:0.86rem;"></div>
+          </div>
+
+          <div class="tile">
+            <span class="badge">SQUAD</span>
+            <h3 style="margin:0;">Role Loadout Picker</h3>
+            <select id="role">
+              <option value="Rusher">Rusher — MP40 / Charge Buster</option>
+              <option value="Sniper">Sniper — M82B / AWM</option>
+              <option value="Support">Support — Gloo / Utility</option>
+            </select>
+            <button class="btn-neon" onclick="showRole()">Lock Role</button>
+            <div id="roleResult" class="muted"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- DAILY DROPS -->
+      <section id="tab-drops" class="card hidden">
+        <div class="row">
+          <h2 style="margin:0;">Daily Creator Drops</h2>
+          <span id="dropsUpdated" class="muted"></span>
+        </div>
+        <div id="dropsGrid" class="grid"></div>
+
+        <div id="gateBox" class="gate hidden">
+          <strong id="gateTitle"></strong>
+          <p class="muted" style="margin:6px 0 12px;">
+            Step 1: Share the NEURA TOOL WhatsApp Channel. Step 2: Wait 8s, then unlock the drop.
+          </p>
+          <div class="row">
+            <button class="btn-wa" onclick="beginShare()">1. Share WhatsApp Channel</button>
+            <button id="unlockBtn" class="btn-neon" disabled onclick="unlockDrop()">2. Locked</button>
+          </div>
+          <div id="gateMsg" class="err" style="margin-top:10px;"></div>
+        </div>
+      </section>
+
+      <!-- CREATOR STUDIO -->
+      <section id="tab-creator" class="card hidden">
+        <h2 style="margin:0 0 6px;">Creator Drop Studio (Only You)</h2>
+        <p class="muted">Publish a new file drop directly to <span class="mono">data/drops.json</span>.</p>
+        <div class="grid">
+          <input id="dropTitle" placeholder="File title (e.g. OB Config Pack)" />
+          <input id="dropTag" placeholder="Tag (CONFIG / HUD / APK)" />
+          <input id="dropSize" placeholder="Size (e.g. 4.8 MB)" />
+          <input id="dropUrl" placeholder="Direct download URL (https://...)" />
+        </div>
+        <input id="dropNote" placeholder="Short note (optional)" style="width:100%;margin-top:12px;" />
+        <button class="btn-neon" style="margin-top:12px;" onclick="publishDrop()">Drop File Now</button>
+        <div id="creatorMsg" class="err" style="margin-top:10px;"></div>
+      </section>
+    </section>
+  </main>
+
+  <script>
+    let channelUrl = "https://whatsapp.com/channel/0029Vb9N0Mf1CYoK2pgwVY1D";
+    let drops = [];
+    let activeDrop = null;
+    let proofToken = null;
+    let countdown = null;
+
+    async function init() {
+      const res = await fetch("/api/session");
+      const data = await res.json();
+      channelUrl = data.channel || channelUrl;
+      document.getElementById("waBtn").href = channelUrl;
+      if (data.authenticated) enterApp(data);
+    }
+
+    async function login() {
+      const res = await fetch("/api/login", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          codename: document.getElementById("codename").value,
+          password: document.getElementById("password").value,
+          creatorPin: document.getElementById("creatorPin").value,
+        }),
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        document.getElementById("loginErr").textContent = data.error || "Login failed.";
+        return;
+      }
+      document.getElementById("loginErr").textContent = "";
+      enterApp(data);
+    }
+
+    async function logout() {
+      await fetch("/api/logout", { method: "POST" });
+      location.reload();
+    }
+
+    function enterApp(session) {
+      document.getElementById("loginCard").classList.add("hidden");
+      document.getElementById("appCard").classList.remove("hidden");
+      document.getElementById("sessionMeta").textContent =
+        `${session.user} • ${session.isCreator ? "CREATOR MODE" : "SQUAD ACCESS"}`;
+      document.getElementById("creatorTab").classList.toggle("hidden", !session.isCreator);
+      loadDrops();
+    }
+
+    function switchTab(name) {
+      document.querySelectorAll(".tab").forEach((t) => t.classList.toggle("active", t.dataset.tab === name));
+      ["tools", "drops", "creator"].forEach((id) => {
+        document.getElementById(`tab-${id}`).classList.toggle("hidden", id !== name);
+      });
+      if (name === "drops") loadDrops();
+    }
+
+    async function loadDrops() {
+      const res = await fetch("/api/drops");
+      if (!res.ok) return;
+      const data = await res.json();
+      drops = data.drops || [];
+      document.getElementById("dropsUpdated").textContent = `Updated ${data.updated || "today"}`;
+      const grid = document.getElementById("dropsGrid");
+      grid.innerHTML = drops.map((d) => `
+        <div class="tile">
+          <span class="badge">${d.tag}</span>
+          <h3 style="margin:0;">${d.title}</h3>
+          <div class="muted">${d.size}${d.note ? " • " + d.note : ""}</div>
+          <button class="btn-neon" onclick="openGate('${d.id}')">Unlock Drop</button>
+        </div>
+      `).join("") || `<p class="muted">No drops published yet.</p>`;
+    }
+
+    function openGate(id) {
+      activeDrop = drops.find((d) => d.id === id);
+      proofToken = null;
+      clearInterval(countdown);
+      document.getElementById("gateBox").classList.remove("hidden");
+      document.getElementById("gateTitle").textContent = `Locked Drop: ${activeDrop.title}`;
+      document.getElementById("gateMsg").textContent = "";
+      const btn = document.getElementById("unlockBtn");
+      btn.disabled = true;
+      btn.textContent = "2. Share First";
+    }
+
+    async function beginShare() {
+      if (!activeDrop) return;
+      const shareText = encodeURIComponent(`NEURA TOOL Free Fire drops & configs: ${channelUrl}`);
+      window.open(`https://api.whatsapp.com/send?text=${shareText}`, "_blank", "noopener");
+
+      const res = await fetch(`/api/drops/${encodeURIComponent(activeDrop.id)}/share-proof`, {
+        method: "POST",
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        document.getElementById("gateMsg").textContent = data.error || "Could not start gate.";
+        return;
+      }
+      proofToken = data.proof;
+
+      let left = data.waitSeconds || 8;
+      const btn = document.getElementById("unlockBtn");
+      btn.disabled = true;
+      btn.textContent = `2. Wait ${left}s`;
+      countdown = setInterval(() => {
+        left--;
+        if (left <= 0) {
+          clearInterval(countdown);
+          btn.disabled = false;
+          btn.textContent = "2. Claim Download";
+        } else {
+          btn.textContent = `2. Wait ${left}s`;
+        }
+      }, 1000);
+    }
+
+    async function unlockDrop() {
+      if (!activeDrop || !proofToken) return;
+      const res = await fetch(`/api/drops/${encodeURIComponent(activeDrop.id)}/unlock`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ proof: proofToken }),
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        document.getElementById("gateMsg").textContent = data.error || "Unlock failed.";
+        return;
+      }
+      window.open(data.url, "_blank", "noopener");
+    }
+
+    async function publishDrop() {
+      const res = await fetch("/api/drops", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          title: document.getElementById("dropTitle").value,
+          tag: document.getElementById("dropTag").value,
+          size: document.getElementById("dropSize").value,
+          url: document.getElementById("dropUrl").value,
+          note: document.getElementById("dropNote").value,
+        }),
+      });
+      const data = await res.json();
+      document.getElementById("creatorMsg").style.color = res.ok ? "#16c784" : "#ff6b9d";
+      document.getElementById("creatorMsg").textContent = res.ok ? `Published: ${data.drop.title}` : data.error;
+      if (res.ok) {
+        ["dropTitle", "dropTag", "dropSize", "dropUrl", "dropNote"].forEach((id) => (document.getElementById(id).value = ""));
+        loadDrops();
+      }
+    }
+
+    function tuneSens() {
+      const ram = document.getElementById("ram").value;
+      const profiles = {
+        4: "GEN 196 · RD 188 · 2X 182 · 4X 175 · AWM 152",
+        6: "GEN 191 · RD 183 · 2X 177 · 4X 169 · AWM 147",
+        8: "GEN 185 · RD 176 · 2X 169 · 4X 161 · AWM 141",
+      };
+      document.getElementById("sensResult").textContent = profiles[ram];
+    }
+
+    function styleNick() {
+      const raw = (document.getElementById("nick").value || "NEURA").trim();
+      const out = `[00F0FF]亗 ${raw}`;
+      navigator.clipboard?.writeText(out);
+      document.getElementById("nickResult").textContent = `Copied: ${out}`;
+    }
+
+    function showRole() {
+      const val = document.getElementById("role").value;
+      document.getElementById("roleResult").textContent = `Active assignment: ${val}`;
+    }
+
+    init();
+  </script>
+</body>
+</html>
