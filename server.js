@@ -13,9 +13,10 @@ const WA_CHANNEL =
   process.env.NEURA_WA_CHANNEL ||
   "https://whatsapp.com/channel/0029Vb9N0Mf1CYoK2pgwVY1D";
 
-const DATA_DIR = path.join(__dirname, "data");
-const DB_PATH = path.join(DATA_DIR, "drops.json");
-const PUBLIC_DIR = path.join(__dirname, "public");
+const DATA_DIR = __dirname;
+const DB_PATH = path.join(__dirname, "drops.json");
+const PUBLIC_DIR = __dirname;
+
 
 app.use(express.json({ limit: "256kb" }));
 app.use(express.static(PUBLIC_DIR));
