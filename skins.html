@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NEURA TOOL — Skin & Loadout Studio</title>
+  <link rel="stylesheet" href="/style.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div>
+      <div class="brand">NEURA TOOL</div>
+      <div id="meta" class="muted" style="font-size:0.75rem;"></div>
+    </div>
+    <button class="btn-sm" onclick="logout()">Exit</button>
+  </header>
+
+  <main class="shell">
+    <section class="card stack">
+      <span class="badge">COMPANION STUDIO</span>
+      <h3 style="margin:0;">Skin & Loadout Card Builder</h3>
+      <div class="muted">Safe visual planner — no game files modified, no account login needed.</div>
+
+      <input id="playerName" placeholder="Codename (e.g. NAOTO)" />
+      <select id="character">
+        <option>Alok — Neon DJ</option>
+        <option>K — Master of All</option>
+        <option>Tatsuya — Rebel Rush</option>
+        <option>Orion — Crimson Energy</option>
+        <option>Kelly — Swift Sprinter</option>
+      </select>
+      <select id="outfit">
+        <option>Sakura / Hip-Hop Classic</option>
+        <option>Cobra Rage (Cyber Red)</option>
+        <option>Criminal Bundle (Neon Squad)</option>
+        <option>Angelical Techwear</option>
+        <option>Arctic Blue Shadow</option>
+      </select>
+      <select id="weapon">
+        <option>MP40 — Predatory Cobra</option>
+        <option>M1887 — One Punch Man</option>
+        <option>AK47 — Blue Flame Draco</option>
+        <option>AWM — Duke Swallowtail</option>
+        <option>SCAR — Megalodon Alpha</option>
+      </select>
+      <select id="theme">
+        <option value="#00f0ff">Cyber Cyan</option>
+        <option value="#ff2a85">Neon Pink</option>
+        <option value="#9d4edd">Electric Violet</option>
+        <option value="#16c784">Matrix Green</option>
+      </select>
+
+      <button class="btn-neon" onclick="renderCard()">Generate Preview Card</button>
+    </section>
+
+    <section class="card stack" style="align-items:center;">
+      <canvas id="cardCanvas" width="720" height="420" style="width:100%;border-radius:14px;border:1px solid var(--border);"></canvas>
+      <button class="btn-wa" onclick="downloadCard()">Download Card PNG</button>
+    </section>
+  </main>
+
+  <nav class="bottom-nav">
+    <a class="nav-link" href="/tools">Tools</a>
+    <a class="nav-link active" href="/skins">Skins</a>
+    <a class="nav-link" href="/drops">Drops</a>
+    <a id="creatorLink" class="nav-link hidden" href="/creator">Creator</a>
+  </nav>
+
+  <script>
+    fetch("/api/session").then((r) => r.json()).then((s) => {
+      if (!s.authenticated) return (location.href = "/login");
+      document.getElementById("meta").textContent = `${s.user} • ${s.isCreator ? "CREATOR" : "SQUAD"}`;
+      if (s.isCreator) document.getElementById("creatorLink").classList.remove("hidden");
+      document.getElementById("playerName").value = s.user;
+      renderCard();
+    });
+
+    function renderCard() {
+      const canvas = document.getElementById("cardCanvas");
+      const ctx = canvas.getContext("2d");
+      const accent = document.getElementById("theme").value;
+      const name = (document.getElementById("playerName").value || "NEURA").toUpperCase();
+      const char = document.getElementById("character").value;
+      const outfit = document.getElementById("outfit").value;
+      const weapon = document.getElementById("weapon").value;
+
+      // Background
+      const grad = ctx.createLinearGradient(0, 0, canvas.width, canvas.height);
+      grad.addColorStop(0, "#05070d");
+      grad.addColorStop(1, "#111933");
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+      // Border glow
+      ctx.strokeStyle = accent;
+      ctx.lineWidth = 4;
+      ctx.strokeRect(18, 18, canvas.width - 36, canvas.height - 36);
+
+      // Header
+      ctx.fillStyle = accent;
+      ctx.font = "900 22px system-ui, sans-serif";
+      ctx.fillText("NEURA TOOL // LOADOUT STUDIO", 46, 68);
+
+      // Player Name
+      ctx.fillStyle = "#f3f7ff";
+      ctx.font = "900 54px system-ui, sans-serif";
+      ctx.fillText(name, 46, 140);
+
+      // Details
+      const rows = [
+        ["CHARACTER", char],
+        ["BUNDLE / OUTFIT", outfit],
+        ["SIGNATURE WEAPON", weapon],
+      ];
+      rows.forEach(([label, val], idx) => {
+        const y = 210 + idx * 62;
+        ctx.fillStyle = "#8a9bc0";
+        ctx.font = "700 14px system-ui, sans-serif";
+        ctx.fillText(label, 46, y);
+        ctx.fillStyle = "#f3f7ff";
+        ctx.font = "700 24px system-ui, sans-serif";
+        ctx.fillText(val, 46, y + 28);
+      });
+
+      // Footer
+      ctx.fillStyle = accent;
+      ctx.font = "700 14px monospace";
+      ctx.fillText("SAFE COMPANION CARD • NO GAME FILES MODIFIED", 46, canvas.height - 36);
+    }
+
+    function downloadCard() {
+      const link = document.createElement("a");
+      link.download = "neura-loadout-card.png";
+      link.href = document.getElementById("cardCanvas").toDataURL("image/png");
+      link.click();
+    }
+
+    async function logout() {
+      await fetch("/api/logout", { method: "POST" });
+      location.href = "/login";
+    }
+  </script>
+</body>
+</html>
