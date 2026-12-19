@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NEURA TOOL — Daily Drops</title>
+  <link rel="stylesheet" href="/style.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div>
+      <div class="brand">NEURA TOOL</div>
+      <div id="meta" class="muted" style="font-size:0.75rem;"></div>
+    </div>
+    <button class="btn-sm" onclick="logout()">Exit</button>
+  </header>
+
+  <main class="shell">
+    <section class="card stack">
+      <div class="row">
+        <h3 style="margin:0;">Daily Drops</h3>
+        <span id="updated" class="muted"></span>
+      </div>
+      <a id="waBtn" class="btn-wa" target="_blank" rel="noopener">Follow WhatsApp Channel</a>
+    </section>
+
+    <section id="dropsList" class="stack"></section>
+
+    <section id="gateBox" class="gate hidden stack">
+      <strong id="gateTitle"></strong>
+      <div class="muted">1. Share the WhatsApp Channel. 2. Wait 8s to unlock.</div>
+      <button class="btn-wa" onclick="beginShare()">1. Share WhatsApp Channel</button>
+      <button id="unlockBtn" class="btn-neon" disabled onclick="unlockDrop()">2. Locked</button>
+      <div id="gateMsg" class="err"></div>
+    </section>
+  </main>
+
+  <nav class="bottom-nav">
+    <a class="nav-link" href="/tools">Tools</a>
+    <a class="nav-link active" href="/drops">Daily Drops</a>
+    <a id="creatorLink" class="nav-link hidden" href="/creator">Creator</a>
+  </nav>
+
+  <script>
+    let channelUrl = "https://whatsapp.com/channel/0029Vb9N0Mf1CYoK2pgwVY1D";
+    let drops = [];
+    let activeDrop = null;
+    let proofToken = null;
+    let timer = null;
+
+    async function init() {
+      const s = await (await fetch("/api/session")).json();
+      if (!s.authenticated) return (location.href = "/login");
+      channelUrl = s.channel || channelUrl;
+      document.getElementById("waBtn").href = channelUrl;
+      document.getElementById("meta").textContent = `${s.user} • ${s.isCreator ? "CREATOR" : "SQUAD"}`;
+      if (s.isCreator) document.getElementById("creatorLink").classList.remove("hidden");
+
+      const data = await (await fetch("/api/drops")).json();
+      drops = data.drops || [];
+      document.getElementById("updated").textContent = `Updated ${data.updated || "today"}`;
+      document.getElementById("dropsList").innerHTML = drops.map((d) => `
+        <div class="card stack">
+          <span class="badge">${d.tag}</span>
+          <h3 style="margin:0;">${d.title}</h3>
+          <div class="muted">${d.size}${d.note ? " • " + d.note : ""}</div>
+          <button class="btn-neon" onclick="openGate('${d.id}')">Unlock Drop</button>
+        </div>
+      `).join("") || `<div class="card muted">No drops published yet.</div>`;
+    }
+
+    function openGate(id) {
+      activeDrop = drops.find((d) => d.id === id);
+      proofToken = null;
+      clearInterval(timer);
+      document.getElementById("gateBox").classList.remove("hidden");
+      document.getElementById("gateTitle").textContent = `Locked: ${activeDrop.title}`;
+      document.getElementById("gateMsg").textContent = "";
+      const btn = document.getElementById("unlockBtn");
+      btn.disabled = true;
+      btn.textContent = "2. Share First";
+      document.getElementById("gateBox").scrollIntoView({ behavior: "smooth" });
+    }
+
+    async function beginShare() {
+      if (!activeDrop) return;
+      const text = encodeURIComponent(`NEURA TOOL Free Fire drops & configs: ${channelUrl}`);
+      window.open(`https://api.whatsapp.com/send?text=${text}`, "_blank", "noopener");
+      const res = await fetch(`/api/drops/${encodeURIComponent(activeDrop.id)}/share-proof`, { method: "POST" });
+      const data = await res.json();
+      if (!res.ok) return (document.getElementById("gateMsg").textContent = data.error || "Error.");
+      proofToken = data.proof;
+      let left = data.waitSeconds || 8;
+      const btn = document.getElementById("unlockBtn");
+      btn.disabled = true;
+      btn.textContent = `2. Wait ${left}s`;
+      timer = setInterval(() => {
+        left--;
+        if (left <= 0) {
+          clearInterval(timer);
+          btn.disabled = false;
+          btn.textContent = "2. Claim Download";
+        } else {
+          btn.textContent = `2. Wait ${left}s`;
+        }
+      }, 1000);
+    }
+
+    async function unlockDrop() {
+      const res = await fetch(`/api/drops/${encodeURIComponent(activeDrop.id)}/unlock`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ proof: proofToken }),
+      });
+      const data = await res.json();
+      if (!res.ok) return (document.getElementById("gateMsg").textContent = data.error || "Unlock failed.");
+      window.open(data.url, "_blank", "noopener");
+    }
+
+    async function logout() {
+      await fetch("/api/logout", { method: "POST" });
+      location.href = "/login";
+    }
+
+    init();
+  </script>
+</body>
+</html>
